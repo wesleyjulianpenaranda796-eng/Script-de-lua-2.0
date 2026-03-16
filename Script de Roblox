@@ -1,0 +1,65 @@
+-- Wesley Fast Equip Hub
+
+local player = game.Players.LocalPlayer
+local backpack = player:WaitForChild("Backpack")
+
+-- GUI
+local ScreenGui = Instance.new("ScreenGui", game.CoreGui)
+local Frame = Instance.new("Frame", ScreenGui)
+local Button = Instance.new("TextButton", Frame)
+
+Frame.Size = UDim2.new(0,200,0,120)
+Frame.Position = UDim2.new(0.4,0,0.4,0)
+Frame.BackgroundColor3 = Color3.fromRGB(30,30,30)
+Frame.BorderSizePixel = 0
+Frame.Active = true
+Frame.Draggable = true
+
+Button.Size = UDim2.new(0,160,0,50)
+Button.Position = UDim2.new(0.1,0,0.3,0)
+Button.Text = "OFF"
+Button.BackgroundColor3 = Color3.fromRGB(200,50,50)
+Button.TextColor3 = Color3.new(1,1,1)
+
+local activo = false
+
+-- quitar ropa 3D
+local function quitarRopa()
+    local char = player.Character
+    if char then
+        for _,v in pairs(char:GetChildren()) do
+            if v:IsA("Shirt") or v:IsA("Pants") or v:IsA("Accessory") then
+                v:Destroy()
+            end
+        end
+    end
+end
+
+-- equipar herramientas
+local function equipar()
+    while activo do
+        local char = player.Character
+        if char then
+            for _,tool in pairs(backpack:GetChildren()) do
+                if tool:IsA("Tool") then
+                    tool.Parent = char
+                end
+            end
+        end
+        quitarRopa()
+        task.wait(0.1)
+    end
+end
+
+Button.MouseButton1Click:Connect(function()
+    activo = not activo
+
+    if activo then
+        Button.Text = "ON"
+        Button.BackgroundColor3 = Color3.fromRGB(50,200,50)
+        spawn(equipar)
+    else
+        Button.Text = "OFF"
+        Button.BackgroundColor3 = Color3.fromRGB(200,50,50)
+    end
+end)
